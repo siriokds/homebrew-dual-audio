@@ -107,6 +107,11 @@ static const char* const kExtensions[] = {
     "mfp", "mkj", "msc", "mtk", "mtr", "mus", "mzk", "nka",
     "not", "pis", "plx", "rmf", "sa2", "sdb", "sig", "sng", "sop",
     "src", "vib", "wm", "xad", "xsm",
+    // Declared by AdPlug 2.4 itself (CAdPlug::players) and missing here until 1.0.1.
+    // Left out on purpose: "m" (Ultima 6) and "raw" (Raw AdLib Capture), too
+    // generic as file extensions; "mid", "s3m", "vgm", "vgz" have their own players.
+    "a2t", "adlib", "dfm", "dmo", "ha2", "hsp", "hsq", "laa", "mad", "mdy",
+    "mkf", "rac", "sat", "sci", "sqx", "xms",
     nullptr
 };
 

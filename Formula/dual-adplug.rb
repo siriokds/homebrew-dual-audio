@@ -13,7 +13,7 @@ class DualAdplug < Formula
   # architetturale: Dual parla solo con dual_audio_plugin.h, mai
   # direttamente con AdPlug.
   url "https://github.com/siriokds/homebrew-dual-audio.git", branch: "main"
-  version "1.0.0"
+  version "1.0.1"
   license "LGPL-2.1-or-later"
 
   # Il plugin gia' compilato (bottle, docs/bottle.md di Dual Rust): chi
