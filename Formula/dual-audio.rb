@@ -6,7 +6,7 @@ class DualAudio < Formula
   # a "url": this one is a tiny file kept in this same tap, so installing the
   # block downloads nothing (every clone of the tap already has it).
   url "file://#{Pathname.new(__dir__).parent}/block/dual-audio.txt"
-  version "1.0.0"
+  version "1.0.1"
   sha256 "65ff8c22b1656b1903dc81ba6878880c2b2241a3238eeba90e4be377d0a39bbf"
   license "GPL-2.0-only" # this tap's LICENSE
 
