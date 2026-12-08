@@ -18,6 +18,13 @@ class DualAdplug < Formula
     skip "AdPlug at a commit of its main branch, moved by hand after a test"
   end
 
+  # The plugin already built (bottle, docs/bottle.md of Dual Rust): who installs does not
+  # compile. Without a bottle for their system, Homebrew builds it as below.
+  bottle do
+    root_url "https://github.com/siriokds/homebrew-dual-audio/releases/download/bottles-2026-12-08"
+    sha256 cellar: :any, arm64_golden_gate: "5a53c9d9246aa66b7c9fe686fc70e45376af57b2b53dc2b67f35e13a4c15d791"
+  end
+
   # Same convention as the other dual-* modules: every dual-<name> lives under
   # /opt/homebrew/opt/dual-<name>/lib/, which is what the plugin loader scans.
   keg_only "kept under its own prefix, same convention as the other dual-* modules"

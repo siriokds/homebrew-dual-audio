@@ -15,6 +15,13 @@ class DualGme < Formula
     skip "the source is this same repository, no upstream version to track"
   end
 
+  # The plugin already built (bottle, docs/bottle.md of Dual Rust): who installs does not
+  # compile. Without a bottle for their system, Homebrew builds it as below.
+  bottle do
+    root_url "https://github.com/siriokds/homebrew-dual-audio/releases/download/bottles-2026-12-08"
+    sha256 cellar: :any, arm64_golden_gate: "8f687d07b75bcab6caae507029ad3d33f64effd563388b4229bd558608c251d6"
+  end
+
   # Same convention as the other dual-* modules: every dual-<name> lives under
   # /opt/homebrew/opt/dual-<name>/lib/, which is what the plugin loader scans.
   keg_only "kept under its own prefix, same convention as the other dual-* modules"
