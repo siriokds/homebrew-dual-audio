@@ -1,58 +1,61 @@
 class DualAdplug < Formula
-  desc "Plugin adapter for the stock AdPlug library, for Dual"
+  desc "AdPlug built from its main branch + plugin adapter, for Dual"
   homepage "https://github.com/siriokds/homebrew-dual-audio/tree/main/modules/adplug"
-  # Nessun sorgente esterno da scaricare: l'unico "sorgente" e' l'adattatore
-  # stesso, che vive in questo stesso tap (modules/adplug/plugin/, letto via
-  # __dir__ in install, come fanno gia' dual-uade/dual-sidplayfp per le loro
-  # rispettive cartelle plugin/). Il "url" qui e' solo formale — Homebrew lo
-  # richiede sempre — non e' cio' che install() usa davvero.
-  #
-  # A differenza di dual-uade (fork) e dual-sidplayfp (isolamento GPL), qui
-  # non serve ne' un fork ne' isolare la licenza — AdPlug e' LGPL, il link
-  # diretto e' gia' legale. L'unico motivo di questo modulo e' la coerenza
-  # architetturale: Dual parla solo con dual_audio_plugin.h, mai
-  # direttamente con AdPlug.
-  url "https://github.com/siriokds/homebrew-dual-audio.git", branch: "main"
-  version "1.0.1"
+  # AdPlug from its main branch at a fixed commit, not release 2.4 (the stock
+  # Homebrew "adplug"): after 2.4 came the players for FM-Kingtracker (.fmk),
+  # MusicV (.wm) and Miles XMIDI (.xmi), and many fixes. Same road as
+  # dual-sidplayfp: the library is built here, the adapter lives in this tap
+  # (modules/adplug/plugin/). AdPlug is LGPL: built as a static library and
+  # linked into the plugin, which is open source like the rest of this tap.
+  # To move to a newer commit: change the url and sha256, run the tests of
+  # Dual Rust's docs/audio-estensioni-prova.md, raise "version" and the block's.
+  url "https://github.com/adplug/adplug/archive/3d9457ac91121302a752577b2bf063b4aea202b8.tar.gz"
+  version "1.1.0"
+  sha256 "ffe2e2d738e21d4af71577dd86c5efc083dd0a34a14d89c16d505412ed7f48e1"
   license "LGPL-2.1-or-later"
 
-  # Il plugin gia' compilato (bottle, docs/bottle.md di Dual Rust): chi
-  # installa non compila. Senza bottle per il suo sistema, si compila come prima.
-  bottle do
-    root_url "https://github.com/siriokds/homebrew-dual-audio/releases/download/dual-adplug-1.0.1"
-    sha256 cellar: :any, arm64_golden_gate: "cba7221c2ccc2bcf909dd6ecce2cab0dfacaf234fb578a5bb8fb8f823da3da28"
+  livecheck do
+    skip "AdPlug at a commit of its main branch, moved by hand after a test"
   end
 
-  # Nessuna collisione di nome con nulla (a differenza di dual-uade): serve
-  # solo a mantenere la stessa convenzione degli altri moduli — ogni
-  # dual-<nome> vive sotto /opt/homebrew/opt/dual-<nome>/lib/, che e'
-  # esattamente cio' che audio_plugin_loader.cpp scandisce lato Dual.
+  # Same convention as the other dual-* modules: every dual-<name> lives under
+  # /opt/homebrew/opt/dual-<name>/lib/, which is what the plugin loader scans.
   keg_only "kept under its own prefix, same convention as the other dual-* modules"
 
-  livecheck do
-    skip "il sorgente e' questo stesso repository, nessuna versione upstream da tracciare"
-  end
-
-  depends_on "adplug"
+  depends_on "cmake" => :build
   depends_on "libbinio"
 
   def install
+    # AdPlug's CMake looks for libbinio's CMake package, which Homebrew's
+    # libbinio (autotools) does not ship: a three-line one points at it.
+    binio = formula_opt_prefix("libbinio")
+    (buildpath/"binio-cmake/libbinioConfig.cmake").write <<~CMAKE
+      add_library(libbinio::libbinio SHARED IMPORTED)
+      set_target_properties(libbinio::libbinio PROPERTIES
+        IMPORTED_LOCATION "#{binio}/lib/libbinio.dylib"
+        INTERFACE_INCLUDE_DIRECTORIES "#{binio}/include;#{binio}/include/libbinio")
+    CMAKE
+    system "cmake", "-S", ".", "-B", "build",
+           "-DBUILD_SHARED_LIBS=OFF", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+           "-Dadplug_INCLUDE_TEST=OFF", "-Dadplug_INCLUDE_PACKAGING=OFF",
+           "-Dlibbinio_DIR=#{buildpath}/binio-cmake", *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build", "--prefix", buildpath/"stage" # headers only
+
     plugin_src = Pathname.new(__dir__).parent/"modules/adplug/plugin"
+    cp plugin_src/"dual_adplug_plugin.cpp", buildpath
+    cp plugin_src/"dual_audio_plugin.h", buildpath
     system ENV.cxx, "-std=c++17", "-shared", "-fPIC",
            "-fvisibility=hidden", "-fvisibility-inlines-hidden",
-           "-I#{Formula["adplug"].opt_include}",
-           "-I#{Formula["libbinio"].opt_include}/libbinio",
-           "-L#{Formula["adplug"].opt_lib}", "-ladplug",
-           "-L#{Formula["libbinio"].opt_lib}", "-lbinio",
-           "-Wl,-rpath,#{Formula["adplug"].opt_lib}",
-           "-Wl,-rpath,#{Formula["libbinio"].opt_lib}",
+           "-I#{buildpath}/stage/include",
+           "-I#{binio}/include/libbinio",
            "-o", "libdual_adplug_plugin.dylib",
-           plugin_src/"dual_adplug_plugin.cpp"
-    lib.mkdir
+           buildpath/"dual_adplug_plugin.cpp", "build/src/libadplug.a",
+           "-L#{binio}/lib", "-lbinio", "-Wl,-rpath,#{binio}/lib"
     lib.install "libdual_adplug_plugin.dylib"
   end
 
   test do
-    assert_predicate lib/"libdual_adplug_plugin.dylib", :exist?
+    assert_path_exists lib/"libdual_adplug_plugin.dylib"
   end
 end

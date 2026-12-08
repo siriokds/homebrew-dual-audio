@@ -96,22 +96,18 @@ struct adplug_plugin_state_t {
 static char g_create_error[256] = "";
 
 static const char* const kExtensions[] = {
-    // Id Music Format
-    "imf", "wlf",
-    // Classic OPL drivers
-    "cmf", "d00", "d01", "dro", "hsc", "rad", "rix", "rol",
-    // Tracker / composer formats
-    "a2m", "ad", "adl", "agd", "amd", "bam", "bmf", "cff", "cym",
-    "dtm", "edl", "ems", "fmc", "fmf", "fmk", "fms", "fmt", "ftf",
-    "gmd", "gms", "got", "ims", "jbm", "ksm", "lds", "m2m", "mdi",
-    "mfp", "mkj", "msc", "mtk", "mtr", "mus", "mzk", "nka",
-    "not", "pis", "plx", "rmf", "sa2", "sdb", "sig", "sng", "sop",
-    "src", "vib", "wm", "xad", "xsm",
-    // Declared by AdPlug 2.4 itself (CAdPlug::players) and missing here until 1.0.1.
-    // Left out on purpose: "m" (Ultima 6) and "raw" (Raw AdLib Capture), too
+    // Exactly what AdPlug declares (CAdPlug::players), at the commit dual-adplug
+    // builds (see Formula/dual-adplug.rb): fmk, wm and xmi came after release 2.4.
+    // Left out on purpose: "m" (Ultima 6, MusicV) and "raw" (Raw AdLib Capture), too
     // generic as file extensions; "mid", "s3m", "vgm", "vgz" have their own players.
-    "a2t", "adlib", "dfm", "dmo", "ha2", "hsp", "hsq", "laa", "mad", "mdy",
-    "mkf", "rac", "sat", "sci", "sqx", "xms",
+    // Until 1.1.0 the list also had 21 extensions AdPlug never declared (taken from
+    // the AdPlug formats library, where they lack the "A" mark): they were refused.
+    "a2m", "a2t", "adl", "adlib", "agd", "amd", "bam", "bmf", "cff", "cmf",
+    "d00", "dfm", "dmo", "dro", "dtm", "fmk", "got", "ha2", "hsc", "hsp",
+    "hsq", "imf", "ims", "jbm", "ksm", "laa", "lds", "mad", "mdi", "mdy",
+    "mkf", "mkj", "msc", "mtk", "mtr", "mus", "pis", "plx", "rac", "rad",
+    "rix", "rol", "sa2", "sat", "sci", "sdb", "sng", "sop", "sqx", "wlf",
+    "wm", "xad", "xmi", "xms", "xsm",
     nullptr
 };
 
@@ -349,7 +345,7 @@ static const dual_audio_plugin_t kPlugin = {
         DUAL_AUDIO_PLUGIN_TYPE_GENERATOR,
         DUAL_AUDIO_PLUGIN_API_VMAJOR,
         DUAL_AUDIO_PLUGIN_API_VMINOR,
-        2, 4, // AdPlug 2.4 (stock Homebrew)
+        2, 4, // AdPlug 2.4 + its main branch at 3d9457ac (built here, not stock Homebrew)
         "adplug",
         "AdPlug",
         "AdLib/OPL2/OPL3 tracker and composer formats, motore OPL selezionabile",
