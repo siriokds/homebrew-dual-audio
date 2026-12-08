@@ -32,14 +32,19 @@ repository each.
   `Formula/dual-sidplayfp.rb`.
 
 - **`modules/adplug/`** — AdLib/OPL2/OPL3 tracker and composer formats.
-  Unlike the other two, this module builds nothing: AdPlug is LGPL, so the
-  official `adplug` Homebrew formula is used as-is (`depends_on "adplug"`)
-  and only the plugin adapter is compiled here, linked dynamically against
-  it. Fixed CEmuopl engine for now — AdPlug itself already bundles several
-  alternative OPL emulators (Nuked OPL3, Ken Silverman's, Tatsuyuki
-  Satoh's, DOSBox's), picking one at runtime is a possible future addition
-  once Dual gains a generic parser for the `config_dialog` DSL. Formula:
-  `Formula/dual-adplug.rb`.
+  AdPlug (LGPL) is built here from its main branch at a fixed commit, not
+  from release 2.4 (the official `adplug` Homebrew formula): the players for
+  FM-Kingtracker (`.fmk`), MusicV (`.wm`) and Miles XMIDI (`.xmi`) came after
+  2.4. It is built as a static library and linked into the plugin, which
+  declares exactly AdPlug's own extensions. The OPL engine is selectable
+  through the `config_dialog` DSL. Formula: `Formula/dual-adplug.rb`.
+
+- **`modules/gme/`** — console music: NES (`.nsf`, `.nsfe`), Super Nintendo
+  (`.spc`), Mega Drive (`.gym`), Game Boy (`.gbs`), PC Engine (`.hes`), MSX
+  (`.kss`), ZX Spectrum and Amstrad (`.ay`). Built against the official
+  `game-music-emu` Homebrew formula (Game_Music_Emu, LGPL). The adapter
+  unpacks packed GYM files, which the library refuses, and starts HES and
+  KSS files from their first track that sounds. Formula: `Formula/dual-gme.rb`.
 
 - **`modules/openmpt/`** — PC tracker formats (MOD, S3M, XM, IT, and more).
   Same shape as `modules/adplug/`: BSD-3-Clause, no isolation required,
@@ -64,6 +69,7 @@ brew install siriokds/dual-audio/dual-sidplayfp
 brew install siriokds/dual-audio/dual-adplug
 brew install siriokds/dual-audio/dual-openmpt
 brew install siriokds/dual-audio/dual-stsound
+brew install siriokds/dual-audio/dual-gme
 ```
 
 ## Step by step

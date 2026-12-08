@@ -1,3 +1,3 @@
 dual-audio: the audio engines block of Dual Player.
-The engines are the formulae it depends on: dual-adplug, dual-libvgm,
+The engines are the formulae it depends on: dual-adplug, dual-gme, dual-libvgm,
 dual-openmpt, dual-sidplayfp, dual-stsound, dual-uade.

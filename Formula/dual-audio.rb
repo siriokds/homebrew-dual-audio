@@ -6,8 +6,8 @@ class DualAudio < Formula
   # a "url": this one is a tiny file kept in this same tap, so installing the
   # block downloads nothing (every clone of the tap already has it).
   url "file://#{Pathname.new(__dir__).parent}/block/dual-audio.txt"
-  version "1.0.1"
-  sha256 "65ff8c22b1656b1903dc81ba6878880c2b2241a3238eeba90e4be377d0a39bbf"
+  version "1.1.0"
+  sha256 "1ffe2fec3fe0e13df94b47b6d4bcb8753f9940f4942a7903a3cfb87561866b3f"
   license "GPL-2.0-only" # this tap's LICENSE
 
   livecheck do
@@ -15,6 +15,7 @@ class DualAudio < Formula
   end
 
   depends_on "siriokds/dual-audio/dual-adplug"
+  depends_on "siriokds/dual-audio/dual-gme"
   depends_on "siriokds/dual-audio/dual-libvgm"
   depends_on "siriokds/dual-audio/dual-openmpt"
   depends_on "siriokds/dual-audio/dual-sidplayfp"
